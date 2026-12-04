@@ -13,7 +13,7 @@ import csv
 import json
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date
 
 MAX_CHARS = 200
 DASH = re.compile(r"[–—]|\s-\s|--")
@@ -28,11 +28,9 @@ def read_ledger(path):
 
 
 def check(cards, ledger, today=None):
-    today = today or date.today()
-    since = (today - timedelta(days=7)).isoformat()
-    cold = {r["author"].lower() for r in ledger
-            if r.get("date", "") >= since and r.get("decision") in ("replied", "edited")
-            and r.get("lane") != "conversation"}
+    # Everyone already in the ledger outside a conversation: shown, replied,
+    # discarded or skipped. A newcomer gets one card, ever.
+    seen = {r["author"].lower() for r in ledger if r.get("lane") != "conversation"}
     questions = sum(1 for c in cards if c["draft"].strip().endswith("?"))
     out = []
     for c in cards:
@@ -48,8 +46,8 @@ def check(cards, ledger, today=None):
             problems.append("link, hashtag or mention")
         if text.endswith("?") and questions > max(1, len(cards) // 5):
             problems.append("too many drafts in this batch end on a question (max one in five)")
-        if c.get("lane") != "conversation" and c["author"].lower() in cold:
-            problems.append("7-day rule: already replied to this person on someone else's post")
+        if c.get("lane") != "conversation" and c["author"].lower() in seen:
+            problems.append("already in the ledger: one card per newcomer, ever")
         out.append({"n": c["n"], "ok": not problems, "problems": problems})
     return out
 

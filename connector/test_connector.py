@@ -32,12 +32,12 @@ class CheckTest(unittest.TestCase):
         ten += [card(9, "Which store first?", "@q1"), card(10, "What stack?", "@q2")]
         self.assertTrue(all(c["ok"] for c in check(ten, [], TODAY)))
 
-    def test_seven_day_rule_spares_conversations(self):
-        ledger = [{"date": "2026-12-01", "author": "@pat", "lane": "newcomer", "decision": "edited"}]
-        self.assertFalse(check([card(1, "Nice call.", "@Pat")], ledger, TODAY)[0]["ok"])
-        self.assertTrue(check([card(1, "Nice call.", "@pat", "conversation")], ledger, TODAY)[0]["ok"])
-        old = [{"date": "2026-11-20", "author": "@pat", "lane": "newcomer", "decision": "replied"}]
-        self.assertTrue(check([card(1, "Nice call.", "@pat")], old, TODAY)[0]["ok"])
+    def test_one_card_per_newcomer_ever_but_conversations_continue(self):
+        for decision in ("replied", "edited", "discarded", "skip", ""):
+            ledger = [{"date": "2026-10-01", "author": "@pat", "lane": "newcomer", "decision": decision}]
+            self.assertFalse(check([card(1, "Nice call.", "@Pat")], ledger, TODAY)[0]["ok"], decision)
+            self.assertTrue(check([card(1, "Nice call.", "@pat", "conversation")], ledger, TODAY)[0]["ok"])
+        self.assertTrue(check([card(1, "Nice call.", "@sam")], ledger, TODAY)[0]["ok"])
 
 
 class JudgeTest(unittest.TestCase):

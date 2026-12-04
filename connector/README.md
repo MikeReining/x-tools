@@ -27,7 +27,7 @@ memory, and a small decision model (optional) instead of an editor Bot.
 | File | What |
 | --- | --- |
 | `README.md` | This page. The instructions below are what Grok Bot follows |
-| `check.py` | Hard rules a script can settle: length, links, dashes, the 7-day rule |
+| `check.py` | Hard rules a script can settle: length, links, dashes, one card per person |
 | `judge.py` | Optional judge: asks [ScaleDown](https://docs.scaledown.ai) or [TypeSafe](https://docs.typesafe.ai) whether each draft is unique, personal and human. About a cent per hundred drafts |
 | `test_connector.py` | Tests: `python3 test_connector.py` |
 
@@ -139,23 +139,28 @@ When I say "Update yourself from GitHub":
    Read each person's bio and post. Name one real thing we share (`shared_thing`).
    No real shared thing means no card.
 
-   **Skip newcomers I'm already connected with.** Open their profile: if I
-   already follow them or they already follow me, skip them. Also skip anyone
-   I replied to in the last 7 days (`from:<my handle> to:<their handle>`),
-   even if it isn't in `ledger.csv`: I may have replied by hand.
+   **One card per person, ever.** `ledger.csv` is the memory of everyone
+   you've shown me. Before drafting for a newcomer:
+   - If their handle is already in `ledger.csv` (shown, replied, discarded
+     or skipped), skip them without opening anything.
+   - Otherwise open their profile. If I already follow them, they already
+     follow me, or I've ever replied to them (`from:<my handle> to:<their handle>`),
+     I found them by hand: skip them and log them with decision `skip` so
+     you never check them again.
 3. **Draft** one reply per person, following `rules.md`, `lessons.md` and the
    moves (not the words) in `examples.md`.
 4. **Check:**
    - Write the drafts to `~/connector/cards.json` as
      `[{"n": 1, "author": "@handle", "lane": "...", "bio": "...", "post": "...", "draft": "..."}]`.
    - Run `python3 ~/connector/check.py ~/connector/cards.json ~/connector/ledger.csv`
-     (hard rules: length, links, the 7-day rule).
+     (hard rules: length, links, one card per person).
    - If `.env` has a judge key, run `python3 ~/connector/judge.py` with
      the same two files. It scores each draft: unique against everything
      sent today, about this person, sounds human. If there's no key, ask
      yourself those three questions about every draft, honestly.
    - Rewrite any draft that fails, once. If it fails again, drop it.
-5. **Log:** add a row to `ledger.csv` for every card.
+5. **Log:** add a row to `ledger.csv` for every card and every `skip`.
+   Never delete rows: the ledger is how you remember who you've seen.
 6. **Send me one message:** the drafts as X reply cards in one carousel.
    Under each card, put one line on what we share and a **View and follow**
    link, `https://x.com/intent/follow?screen_name=<handle>`. If no one is
@@ -201,7 +206,7 @@ When I say "Update yourself from GitHub":
 - No links, no hashtags, no dashes, no pitch, no "follow me".
 - Never claim I did, used or said something unless `me.md` says so.
 - Never reuse an opener from this batch or the last 7 days.
-- 7-day rule: no new reply to the same person on someone else's post within 7
-  days. Anyone replying to me is a conversation and is exempt.
+- One card per newcomer, ever. Anyone replying to me is a conversation and
+  can get a card every time.
 - Skip spam, follow trains, giveaways, crypto bait and accounts that look
   like bots.
