@@ -12,7 +12,8 @@ this one message:
 > Set yourself up as my Connector from https://github.com/mikereining/x-tools/tree/main/connector
 
 It reads your X profile, checks what it learned with you, asks three more
-questions, then drafts a batch four times a day.
+questions, and hands you your first batch of reply drafts right away. After
+that, a new batch arrives four times a day.
 
 ## Why one Bot
 
@@ -100,6 +101,12 @@ as my Connector; they are the whole job.
    Each Connect run drafts a quarter of my daily number, at most 25.
    Each routine's instruction is: "Read ~/connector/runs.md and do the Connect
    run" (or "the Learn run").
+5. **Do the first Connect run now.** Don't announce the schedule and stop:
+   the end of setup is real drafts, in this same turn. Your last setup
+   message is the first batch of cards, with one line on top:
+   "You're set up. Here are your first N. Next batch at <time>."
+   This is the moment I decide whether this works, so make it the best
+   batch you can.
 
 ## Connect run
 
