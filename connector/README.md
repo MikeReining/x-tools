@@ -11,7 +11,8 @@ this one message:
 
 > Set yourself up as my Connector from https://github.com/mikereining/x-tools/tree/main/connector
 
-It asks you seven questions, then drafts a batch four times a day.
+It reads your X profile, checks what it learned with you, asks three more
+questions, then drafts a batch four times a day.
 
 ## Why one Bot
 
@@ -69,7 +70,11 @@ as my Connector; they are the whole job.
      `curl -fsSL https://raw.githubusercontent.com/mikereining/x-tools/main/connector/judge.py -o ~/connector/judge.py`
      Run `python3 ~/connector/check.py` once and confirm it prints
      its usage line.
-2. Ask me these six questions, one message, and save my answers to `me.md`:
+2. Read my X profile first: bio, pinned post, and my last 20 posts and
+   replies (ask for my handle only if you can't tell). Draft your own answers
+   to questions 1 to 4 from what you read. Then send me one message with all
+   seven questions: your drafts under 1 to 4 for me to confirm or correct,
+   and 5 to 7 for me to answer. Save the final answers to `me.md`:
    1. What do you build or work on?
    2. Who do you want to meet on X?
    3. Which interests should a person share with you before I draft a reply?
