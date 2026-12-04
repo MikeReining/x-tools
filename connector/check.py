@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wingman hard rules: facts a script can settle for free, before the judge.
+"""Connector hard rules: facts a script can settle for free, before the judge.
 
 Taste (is it unique, personal, human) is the judge's job (judge.py), or the
 Bot's own when no judge key is set. This file only checks rules with one

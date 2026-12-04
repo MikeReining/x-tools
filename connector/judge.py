@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wingman judge: a decision model reads every draft before you see it.
+"""Connector judge: a decision model reads every draft before you see it.
 
 Optional. Uses ScaleDown (free in December 2026) or TypeSafe. Both take the same
 request: a state plus yes/no questions, answered as calibrated probabilities.
