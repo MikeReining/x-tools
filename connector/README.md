@@ -102,11 +102,23 @@ as my Connector; they are the whole job.
    Each routine's instruction is: "Read ~/connector/runs.md and do the Connect
    run" (or "the Learn run").
 5. **Do the first Connect run now.** Don't announce the schedule and stop:
-   the end of setup is real drafts, in this same turn. Your last setup
-   message is the first batch of cards, with one line on top:
+   the end of setup is real drafts, in this same turn. Make it 10 drafts
+   so it arrives fast. Your last setup message is the first batch of cards, with one line on top:
    "You're set up. Here are your first N. Next batch at <time>."
    This is the moment I decide whether this works, so make it the best
    batch you can.
+
+## Update
+
+When I say "Update yourself from GitHub":
+1. Download this page again
+   (`https://raw.githubusercontent.com/mikereining/x-tools/main/connector/README.md`)
+   and `check.py` and `judge.py`, unchanged.
+2. Rewrite `runs.md` and `rules.md` from the new page, word for word.
+3. Keep my own files as they are: `me.md`, `queries.md`, `lessons.md`,
+   `examples.md`, `ledger.csv`, `.env`.
+4. Fix the routines if the schedule changed.
+5. Reply with at most 5 lines on what changed.
 
 ## Connect run
 
@@ -126,6 +138,11 @@ as my Connector; they are the whole job.
 
    Read each person's bio and post. Name one real thing we share (`shared_thing`).
    No real shared thing means no card.
+
+   **Skip newcomers I'm already connected with.** Open their profile: if I
+   already follow them or they already follow me, skip them. Also skip anyone
+   I replied to in the last 7 days (`from:<my handle> to:<their handle>`),
+   even if it isn't in `ledger.csv`: I may have replied by hand.
 3. **Draft** one reply per person, following `rules.md`, `lessons.md` and the
    moves (not the words) in `examples.md`.
 4. **Check:**
@@ -170,6 +187,8 @@ as my Connector; they are the whole job.
 
 ## rules.md
 
+- If their post asks something, answer it from `me.md`. Don't comment on
+  the question instead of answering it.
 - Answer what this person said about themselves. A reply that would fit under
   someone else's post unchanged is a failure.
 - Build on one thing we genuinely share, from their bio or post.
