@@ -1,7 +1,9 @@
 import unittest
 from datetime import date
 
-from check import check
+from check import check, waiting
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -38,6 +40,40 @@ class CheckTest(unittest.TestCase):
             self.assertFalse(check([card(1, "Nice call.", "@Pat")], ledger, TODAY)[0]["ok"], decision)
             self.assertTrue(check([card(1, "Nice call.", "@pat", "conversation")], ledger, TODAY)[0]["ok"])
         self.assertTrue(check([card(1, "Nice call.", "@sam")], ledger, TODAY)[0]["ok"])
+
+
+def row(run, decision, author="@a"):
+    return {"run": run, "author": author, "decision": decision}
+
+
+class WaitingTest(unittest.TestCase):
+    def test_no_batch_yet_goes(self):
+        self.assertEqual(waiting([]), "go")
+        self.assertEqual(waiting([row("2026-12-04 08:00", "skip")]), "go")
+
+    def test_one_reply_in_the_last_batch_is_enough(self):
+        ledger = [row("2026-12-04 08:00", ""), row("2026-12-04 08:00", "edited", "@b")]
+        self.assertEqual(waiting(ledger), "go")
+
+    def test_untouched_or_discarded_last_batch_waits(self):
+        for decision in ("", "discarded"):
+            ledger = [row("2026-12-03 18:00", "replied"), row("2026-12-04 08:00", decision)]
+            self.assertEqual(waiting(ledger), "wait", decision)
+
+    def test_skips_after_the_batch_do_not_hide_it(self):
+        ledger = [row("2026-12-04 08:00", ""), row("2026-12-04 11:00", "skip", "@s")]
+        self.assertEqual(waiting(ledger), "wait")
+        ledger[0]["decision"] = "replied"
+        self.assertEqual(waiting(ledger), "go")
+
+    def test_cli_prints_go_or_wait(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "ledger.csv"
+            path.write_text("date,run,lane,author,decision\n2026-12-04,2026-12-04 08:00,newcomer,@a,\n")
+            here = Path(__file__).parent / "check.py"
+            out = subprocess.run([sys.executable, str(here), "--waiting", str(path)],
+                                 capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out.strip(), "wait")
 
 
 class JudgeTest(unittest.TestCase):
