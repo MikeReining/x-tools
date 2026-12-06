@@ -1,7 +1,9 @@
 import unittest
 from datetime import date
 
-from check import check, waiting
+from datetime import datetime
+
+from check import budget, check, links, waiting
 import subprocess
 import sys
 import tempfile
@@ -128,6 +130,47 @@ class JudgeTest(unittest.TestCase):
     def test_request_is_plain_json(self):
         body = request_for("typesafe", card(1, "x"), [])
         self.assertEqual(body["model"], "jev-latest")
+
+
+NOW = datetime(2026, 12, 6, 12, 0)
+
+
+def sent(run, n, channel="card"):
+    return [{"run": run, "author": f"@u{i}{channel}", "decision": "", "channel": channel} for i in range(n)]
+
+
+class BudgetTest(unittest.TestCase):
+    def test_fresh_ledger_allows_a_full_run(self):
+        self.assertEqual(budget([], NOW), {"cards_left": 20, "links_left": 10, "cards_now": 5, "links_now": 5})
+
+    def test_cards_and_links_count_separately_in_the_last_24_hours(self):
+        ledger = sent("2026-12-06 08:00", 15) + sent("2026-12-06 09:00", 4, "link")
+        ledger += sent("2026-12-05 11:00", 9)  # 25 hours before NOW: outside the window
+        b = budget(ledger, NOW)
+        self.assertEqual((b["cards_left"], b["links_left"]), (5, 6))
+        self.assertEqual((b["cards_now"], b["links_now"]), (5, 5))
+
+    def test_old_rows_and_skips_do_not_count(self):
+        ledger = sent("2026-12-05 11:00", 20) + [{"run": "2026-12-06 08:00", "decision": "skip", "channel": ""}]
+        self.assertEqual(budget(ledger, NOW)["cards_left"], 20)
+
+    def test_spent_budget_means_nothing_left(self):
+        b = budget(sent("2026-12-06 08:00", 20), NOW)
+        self.assertEqual((b["cards_left"], b["cards_now"]), (0, 0))
+
+
+class LinksTest(unittest.TestCase):
+    def test_one_line_per_person_with_reply_and_follow(self):
+        cards = [{"author": "@pat", "shared_thing": "you both ship iOS apps.", "draft": "Same, App Review is brutal.",
+                  "post_url": "https://x.com/pat/status/123"}]
+        out = links(cards)
+        self.assertIn("1. @pat: you both ship iOS apps. — [Reply](https://x.com/intent/post?in_reply_to=123&text=", out)
+        self.assertTrue(out.endswith("[Follow](https://x.com/intent/follow?screen_name=pat)"))
+
+    def test_no_post_id_means_follow_only(self):
+        out = links([{"author": "@pat", "shared_thing": "x", "draft": "y", "post_url": ""}])
+        self.assertNotIn("Reply", out)
+        self.assertIn("[Follow]", out)
 
 
 if __name__ == "__main__":
