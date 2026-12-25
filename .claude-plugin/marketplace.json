@@ -1,0 +1,15 @@
+{
+  "name": "x-tools",
+  "owner": { "name": "Mike Reining" },
+  "metadata": { "description": "Free tools for growing on X, built and used by @mikereining." },
+  "plugins": [
+    {
+      "name": "x-kit",
+      "description": "Write X posts in your own voice, check them before you post, and turn an idea into a hand-drawn infographic.",
+      "version": "0.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": ["./writer", "./field-notes"]
+    }
+  ]
+}
